@@ -24,8 +24,16 @@ const ADMIN_EDITABLE: Record<string, string[]> = {
 
 const enc = new TextEncoder();
 const hex = (buf: ArrayBuffer) => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-const b64url = (s: string) => btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const unb64url = (s: string) => atob(s.replace(/-/g, '+').replace(/_/g, '/'));
+// Base64url sur des octets UTF-8 (btoa seul plante sur « œ » ou un emoji dans un nom).
+const b64url = (s: string) => {
+  let bin = '';
+  for (const byte of enc.encode(s)) bin += String.fromCharCode(byte);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+const unb64url = (s: string) => {
+  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
+  return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+};
 
 function safeEqual(a: string, b: string) {
   if (a.length !== b.length) return false;
