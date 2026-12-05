@@ -5,20 +5,29 @@ import LoginPage from "./LoginPage";
 
 const API = "https://site-olivier-6b051d5a.base44.app/functions/adminData";
 
+// Jeton de session délivré par le serveur à la connexion.
+const authHeaders = () => {
+  try {
+    const { token } = JSON.parse(sessionStorage.getItem("ot_admin_session") || "{}");
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch { return {}; }
+};
+
 const fetchEntity = async (entity) => {
-  const res = await fetch(`${API}?entity=${entity}`);
+  const res = await fetch(`${API}?entity=${encodeURIComponent(entity)}`, { headers: authHeaders() });
+  if (res.status === 401) { sessionStorage.removeItem("ot_admin_session"); window.location.reload(); }
   if (!res.ok) throw new Error("Erreur API");
   return res.json();
 };
 
 const deleteEntity = async (entity, id) => {
-  await fetch(`${API}?entity=${entity}&id=${id}`, { method: "DELETE" });
+  await fetch(`${API}?entity=${encodeURIComponent(entity)}&id=${encodeURIComponent(id)}`, { method: "DELETE", headers: authHeaders() });
 };
 
 const updateEntity = async (entity, id, data) => {
-  await fetch(`${API}?entity=${entity}&id=${id}`, {
+  await fetch(`${API}?entity=${encodeURIComponent(entity)}&id=${encodeURIComponent(id)}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify(data),
   });
 };
@@ -59,8 +68,8 @@ export default function AdminPage() {
     if (raw) {
       try {
         const session = JSON.parse(raw);
-        // Session valide 8h
-        if (Date.now() - session.ts < 8 * 60 * 60 * 1000) {
+        // Session valide tant que le jeton serveur n'a pas expiré
+        if (session.token && session.exp > Date.now()) {
           setUser(session);
         } else {
           sessionStorage.removeItem("ot_admin_session");

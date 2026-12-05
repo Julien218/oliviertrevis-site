@@ -2,21 +2,9 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Lock, Mail, Eye, EyeOff } from "lucide-react";
 
-// Comptes autorisés (hashés côté client — suffisant pour un accès admin simple)
-const ACCOUNTS = [
-  {
-    email: "julien.pagin.pv@gmail.com",
-    password: "1012823840PaginJulien",
-    role: "superadmin",
-    nom: "Julien Pagin",
-  },
-  {
-    email: "oliviertrevis@outlook.com",
-    password: "oliverA1$",
-    role: "admin",
-    nom: "Olivier Trevis",
-  },
-];
+// La vérification du mot de passe se fait CÔTÉ SERVEUR (fonction adminData).
+// Aucun mot de passe ne doit apparaître dans ce fichier : il est public.
+const LOGIN_API = "https://site-olivier-6b051d5a.base44.app/functions/adminData?action=login";
 
 export default function LoginPage({ onLogin }) {
   const [email, setEmail]       = useState("");
@@ -29,22 +17,22 @@ export default function LoginPage({ onLogin }) {
     e.preventDefault();
     setError("");
     setLoading(true);
-    await new Promise(r => setTimeout(r, 400));
-
-    const account = ACCOUNTS.find(
-      a => a.email.toLowerCase() === email.trim().toLowerCase() && a.password === password
-    );
-
-    if (account) {
-      sessionStorage.setItem("ot_admin_session", JSON.stringify({
-        email: account.email,
-        role: account.role,
-        nom: account.nom,
-        ts: Date.now(),
-      }));
-      onLogin(account);
-    } else {
-      setError("Email ou mot de passe incorrect.");
+    try {
+      const res = await fetch(LOGIN_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
+      const result = await res.json().catch(() => ({}));
+      if (res.ok && result.token) {
+        const session = { ...result.user, token: result.token };
+        sessionStorage.setItem("ot_admin_session", JSON.stringify(session));
+        onLogin(session);
+      } else {
+        setError(result.error || "Email ou mot de passe incorrect.");
+      }
+    } catch {
+      setError("Connexion impossible. Réessayez.");
     }
     setLoading(false);
   };

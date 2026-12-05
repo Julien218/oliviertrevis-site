@@ -7,8 +7,8 @@ Les projets Supabase gratuits (Free plan) se mettent automatiquement en PAUSE ap
 Un seul projet Supabase central pour tous les sites :
 - URL: https://rzvvwcwyaddzsaattwqt.supabase.co
 - REF: rzvvwcwyaddzsaattwqt
-- ANON KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6dnZ3Y3d5YWRkenNhYXR0d3F0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExMTU4NjAsImV4cCI6MjA5NjY5MTg2MH0.VOEFK5BG_dxCnijcz2RexqMg1yDGoXdw58-2Ud_a7hM
-- SERVICE KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6dnZ3Y3d5YWRkenNhYXR0d3F0Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MTExNTg2MCwiZXhwIjoyMDk2NjkxODYwfQ.ZUcLuf5BfutiKGC-7eok8Ux8223NaDesWrgPotKlx5M
+- ANON KEY: (voir variables d'environnement — ne jamais la coller ici)
+- SERVICE KEY: (secret — uniquement dans les variables d'environnement serveur, JAMAIS dans le dépôt)
 
 ## Schemas par site
 - Schema oliviertrevis → oliviertrevis.be
